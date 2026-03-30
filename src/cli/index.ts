@@ -32,8 +32,8 @@ async function loadPolicy(opts: {
   }
 
   // 2. Cloud
-  const apiKey = opts.apiKey ?? process.env["AGENTSID_API_KEY"];
-  const agentId = opts.agentId ?? process.env["AGENTSID_AGENT_ID"];
+  const apiKey = opts.apiKey ?? process.env.AGENTSID_API_KEY;
+  const agentId = opts.agentId ?? process.env.AGENTSID_AGENT_ID;
   if (apiKey && agentId) {
     const policy = await fetchPolicy(apiKey, agentId, opts.apiUrl);
     if (policy) {
@@ -95,8 +95,8 @@ program
       apiUrl: opts.apiUrl,
     });
 
-    const resolvedApiKey = opts.apiKey ?? process.env["AGENTSID_API_KEY"];
-    const resolvedAgentId = opts.agentId ?? process.env["AGENTSID_AGENT_ID"];
+    const resolvedApiKey = opts.apiKey ?? process.env.AGENTSID_API_KEY;
+    const resolvedAgentId = opts.agentId ?? process.env.AGENTSID_AGENT_ID;
 
     const config: ProxyConfig = {
       ...(opts.policy !== undefined ? { policyPath: opts.policy } : {}),

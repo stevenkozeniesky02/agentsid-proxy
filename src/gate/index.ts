@@ -86,7 +86,7 @@ export function buildGateResponse(gate: PendingGate): Record<string, unknown> {
           ``,
           `To approve: agentsid-proxy approve ${gate.gateId}`,
           `To deny:    agentsid-proxy deny ${gate.gateId}`,
-          `Timeout: ${gate.constraint.timeoutSeconds}s`,
+          `Timeout: ${String(gate.constraint.timeoutSeconds)}s`,
           gate.constraint.message ? `\nNote: ${gate.constraint.message}` : "",
         ]
           .filter(Boolean)

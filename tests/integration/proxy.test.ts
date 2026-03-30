@@ -11,7 +11,7 @@
  * that unit tests do not require a prior build step.
  */
 
-import { spawn, ChildProcess } from "child_process";
+import { spawn } from "child_process";
 import { createInterface } from "readline";
 import { resolve } from "path";
 
@@ -55,32 +55,6 @@ interface ProxyHandle {
   sendLine: (req: JsonRpcRequest) => void;
   nextResponse: () => Promise<JsonRpcResponse>;
   kill: () => void;
-}
-
-function spawnProxy(policyJson: object): ProxyHandle {
-  const policyArg = JSON.stringify(policyJson);
-
-  const proc: ChildProcess = spawn(
-    "node",
-    [
-      PROXY_BIN,
-      "run",
-      "--policy",
-      "/dev/stdin",  // We'll write policy via a temp file approach below
-      "node",
-      "--eval",
-      ECHO_SERVER_SCRIPT,
-    ],
-    { stdio: ["pipe", "pipe", "inherit"] }
-  );
-
-  // Write policy to a temp file and pass its path
-  // Simpler: use --policy flag with a temp file
-  // Actually we pass policy inline via env; instead let's use the proper approach.
-  // Restart with a temp-file-based approach.
-  proc.kill();
-
-  throw new Error("Use spawnProxyWithPolicy instead");
 }
 
 import { writeFileSync, unlinkSync } from "fs";

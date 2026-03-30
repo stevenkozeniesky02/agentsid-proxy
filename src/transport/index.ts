@@ -44,10 +44,10 @@ function makeLogger(level: ProxyConfig["logLevel"]): {
     process.stderr.write(`[agentsid-proxy] ${prefix} ${msg}\n`);
   };
   return {
-    error: (msg) => current >= 1 && write("ERROR", msg),
-    warn: (msg) => current >= 2 && write("WARN", msg),
-    info: (msg) => current >= 3 && write("INFO", msg),
-    debug: (msg) => current >= 4 && write("DEBUG", msg),
+    error: (msg): void => { if (current >= 1) write("ERROR", msg); },
+    warn: (msg): void => { if (current >= 2) write("WARN", msg); },
+    info: (msg): void => { if (current >= 3) write("INFO", msg); },
+    debug: (msg): void => { if (current >= 4) write("DEBUG", msg); },
   };
 }
 
@@ -79,11 +79,11 @@ function isToolCall(method: string): boolean {
 function parseToolCallParams(params: unknown): ToolCallParams | null {
   if (typeof params !== "object" || params === null) return null;
   const p = params as Record<string, unknown>;
-  if (typeof p["name"] !== "string") return null;
-  const args = (typeof p["arguments"] === "object" && p["arguments"] !== null)
-    ? p["arguments"] as Record<string, unknown>
+  if (typeof p.name !== "string") return null;
+  const args = (typeof p.arguments === "object" && p.arguments !== null)
+    ? p.arguments as Record<string, unknown>
     : {};
-  return { name: p["name"], arguments: args };
+  return { name: p.name, arguments: args };
 }
 
 function getApprovalGate(constraints?: readonly Constraint[]): ApprovalGateConstraint | null {
@@ -120,12 +120,14 @@ export class StdioProxy {
 
     this.log.info(`Starting upstream: ${cmd} ${args.join(" ")}`);
     this.log.info(`Session: ${this.sessionId}`);
-    this.log.info(`Policy rules: ${this.policy.rules.length}`);
+    this.log.info(`Policy rules: ${String(this.policy.rules.length)}`);
 
     const upstream = spawn(cmd, args, {
       stdio: ["pipe", "pipe", "inherit"],
       env: { ...process.env },
     });
+    const upstreamStdin = upstream.stdin;
+    const upstreamStdout = upstream.stdout;
 
     upstream.on("error", (err) => {
       this.log.error(`Upstream spawn error: ${err.message}`);
@@ -133,7 +135,7 @@ export class StdioProxy {
     });
 
     upstream.on("exit", (code) => {
-      this.log.info(`Upstream exited with code ${code ?? 0}`);
+      this.log.info(`Upstream exited with code ${String(code ?? 0)}`);
       process.exit(code ?? 0);
     });
 
@@ -210,21 +212,21 @@ export class StdioProxy {
 
         // Allow — record and forward to upstream
         recordCall(this.sessionId, params.name);
-        upstream.stdin?.write(line + "\n");
+        upstreamStdin.write(line + "\n");
         return;
       }
 
       // Non-tool-call methods pass through unchanged
-      upstream.stdin?.write(line + "\n");
+      upstreamStdin.write(line + "\n");
     });
 
     clientReader.on("close", () => {
-      upstream.stdin?.end();
+      upstreamStdin.end();
     });
 
     // Upstream → client (pass through unchanged)
     const upstreamReader = createInterface({
-      input: upstream.stdout!,
+      input: upstreamStdout,
       crlfDelay: Infinity,
     });
 

@@ -121,7 +121,7 @@ export function verifySignature(data: string, signature: string, publicKey: stri
 // ---------------------------------------------------------------------------
 
 export class AuditWriter {
-  private prevHash: string = "genesis";
+  private prevHash = "genesis";
   private readonly privateKey: string;
 
   constructor(signingKey: SigningKey) {

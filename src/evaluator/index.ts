@@ -1,6 +1,5 @@
 import type {
   MapPolicy,
-  PermissionRule,
   EvaluationContext,
   EvaluationResult,
   Decision,
@@ -162,7 +161,6 @@ function evaluateSessionLimit(
   constraint: SessionLimitConstraint,
   ctx: EvaluationContext
 ): boolean {
-  const key = `${ctx.sessionId}:${ctx.tool}`;
   const sessionMap = sessionCallCounts.get(ctx.sessionId) ?? new Map<string, number>();
   const count = sessionMap.get(ctx.tool) ?? 0;
   if (count >= constraint.max) return false;
@@ -205,8 +203,9 @@ function evaluateRiskScore(constraint: RiskScoreConstraint, _ctx: EvaluationCont
 }
 
 function evaluateIpAllowlist(constraint: IpAllowlistConstraint, ctx: EvaluationContext): boolean {
-  if (!ctx.clientIp) return true; // no IP info available, pass
-  return constraint.cidrs.some((cidr) => ipInCidr(ctx.clientIp!, cidr));
+  const { clientIp } = ctx;
+  if (!clientIp) return true; // no IP info available, pass
+  return constraint.cidrs.some((cidr) => ipInCidr(clientIp, cidr));
 }
 
 function evaluateAnomalyDetection(
@@ -293,7 +292,8 @@ export function evaluate(policy: MapPolicy, ctx: EvaluationContext): EvaluationR
   }
 
   for (let i = 0; i < policy.rules.length; i++) {
-    const rule = policy.rules[i] as PermissionRule;
+    const rule = policy.rules[i];
+    if (!rule) continue;
 
     // 1. Match tool pattern
     if (!ruleMatchesTool(ctx.tool, rule.tools)) continue;
@@ -337,7 +337,7 @@ export function evaluate(policy: MapPolicy, ctx: EvaluationContext): EvaluationR
     return {
       decision,
       matchedRule: i,
-      reason: decision === "allow" ? "Allowed by rule" : `Denied by rule ${i}`,
+      reason: decision === "allow" ? "Allowed by rule" : `Denied by rule ${String(i)}`,
       constraintsEvaluated,
       durationMs: Date.now() - start,
     };

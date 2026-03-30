@@ -259,7 +259,7 @@ describe("verifySignature", () => {
     const key = generateSigningKey();
     const writer = new AuditWriter(key);
     const entry = writer.write(makeCtx(), makeResult());
-    const { entryHash, signature, ...rest } = entry;
+    const { entryHash: _entryHash, signature, ...rest } = entry;
     const canonical = JSON.stringify(rest, Object.keys(rest).sort());
     expect(verifySignature(canonical, signature, key.publicKey)).toBe(true);
   });
@@ -273,7 +273,7 @@ describe("verifySignature", () => {
     const key = generateSigningKey();
     const writer = new AuditWriter(key);
     const entry = writer.write(makeCtx(), makeResult());
-    const { entryHash, signature, ...rest } = entry;
+    const { entryHash: _entryHash2, signature: _sig, ...rest } = entry;
     const canonical = JSON.stringify(rest, Object.keys(rest).sort());
     const corrupted = "ed25519:" + "AAAA".repeat(20);
     expect(verifySignature(canonical, corrupted, key.publicKey)).toBe(false);

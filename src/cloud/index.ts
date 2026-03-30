@@ -83,7 +83,7 @@ export function denyAllPolicy(): MapPolicy {
 function isValidPolicy(data: unknown): data is MapPolicy {
   if (typeof data !== "object" || data === null) return false;
   const p = data as Record<string, unknown>;
-  if (p["version"] !== "1.0") return false;
-  if (!Array.isArray(p["rules"])) return false;
+  if (p.version !== "1.0") return false;
+  if (!Array.isArray(p.rules)) return false;
   return true;
 }
