@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.js.map
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+.DS_Store
+*.log
